@@ -12,9 +12,9 @@ use semver::Version;
 
 use build_support::targets::from_rust_triple;
 use build_support::{
-    BUF_MINISIGN_PUBLIC_KEY_B64, PREHASHED_MINISIGN_MIN_VERSION, cache_slot, config,
-    ensure_unix_executable, fetch, lock::SlotLockState, parse_sha256_list, sha256_hex, source,
-    target_supported, triples, verify_cached_file, verify_minisign_signature, write_executable,
+    PREHASHED_MINISIGN_MIN_VERSION, cache_slot, config, ensure_unix_executable, fetch,
+    lock::SlotLockState, sha256_hex, source, target_supported, triples, verify_cached_file,
+    write_executable,
 };
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -166,22 +166,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         SlotLockState::WaitedForOtherWriter => None,
     };
 
-    let sha256_url = format!("{release_base}sha256.txt");
-    let minisig_url = format!("{release_base}sha256.txt.minisig");
-
-    let sha256_txt = fetch::download(&sha256_url)?;
-    let minisig = fetch::download(&minisig_url)?;
-    let minisig_text = std::str::from_utf8(&minisig)?;
-    let prehashed_min = Version::parse(PREHASHED_MINISIGN_MIN_VERSION)
-        .map_err(|e| format!("buf-tools: invalid PREHASHED_MINISIGN_MIN_VERSION: {e}"))?;
-    let allow_legacy = core_ver < prehashed_min;
-    verify_minisign_signature(
-        &sha256_txt,
-        minisig_text,
-        BUF_MINISIGN_PUBLIC_KEY_B64,
-        allow_legacy,
+    let prehashed_min = Version::parse(PREHASHED_MINISIGN_MIN_VERSION)?;
+    let checksums = build_support::metadata::checksums(
+        &slot,
+        &release_base,
+        offline,
+        core_ver < prehashed_min,
+        &mut fetch::download,
     )?;
-    let checksums = parse_sha256_list(&sha256_txt)?;
 
     if !target_supported(&checksums, &rt) {
         return Err(format!(

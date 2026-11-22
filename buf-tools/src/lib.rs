@@ -282,7 +282,7 @@ mod docs_rs_tests {
 #[path = "../build_support/targets.rs"]
 mod release_targets_table;
 
-#[cfg(all(test, not(docsrs)))]
+#[cfg(test)]
 #[allow(dead_code)]
 #[path = "../build_support/verify.rs"]
 mod release_verify_fixtures;
@@ -301,3 +301,11 @@ mod release_paths;
 #[allow(dead_code)]
 #[path = "../build_support/lock.rs"]
 mod release_lock;
+
+#[cfg(test)]
+use release_verify_fixtures::{
+    BUF_MINISIGN_PUBLIC_KEY_B64, parse_sha256_list, sha256_hex, verify_minisign_signature,
+};
+#[cfg(test)]
+#[path = "../build_support/metadata.rs"]
+mod build_support_metadata;

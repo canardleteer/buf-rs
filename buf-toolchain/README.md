@@ -186,3 +186,13 @@ Published sources include `build_support` via `#[path]` includes. In the git
 workspace, `buf-toolchain/build_support` is a symlink to `buf-tools/build_support`;
 `cargo package -p buf-toolchain` expands that into the tarball. On Windows,
 ensure symlinks are enabled or recreate the link if packaging fails.
+
+## Authenticated metadata cache
+
+The release checksum list and Minisign signature share one atomic cache entry
+in the binary cache slot, keyed by the release base URL. Every build verifies
+the cached signature and each selected binary hash. A warm build performs no
+release downloads. `CARGO_NET_OFFLINE=true` rejects missing metadata or binaries
+before making a request. Invalid cached metadata fails with its path; remove
+that entry and rebuild online to repair it. Interrupted downloads publish no
+metadata entry. Concurrent writers publish complete pairs.

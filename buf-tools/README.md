@@ -249,3 +249,13 @@ BUF_RS_CACHE_DIR="$PWD/target/buf-rs-cache" CARGO_NET_OFFLINE=true \
 
 For supported targets and `min_version` metadata, see the crate API docs and
 `buf-tools` `build_support` sources in the repository.
+
+## Authenticated metadata cache
+
+The release checksum list and Minisign signature share one atomic cache entry
+in the binary cache slot, keyed by the release base URL. Every build verifies
+the cached signature and each selected binary hash. A warm build performs no
+release downloads. `CARGO_NET_OFFLINE=true` rejects missing metadata or binaries
+before making a request. Invalid cached metadata fails with its path; remove
+that entry and rebuild online to repair it. Interrupted downloads publish no
+metadata entry. Concurrent writers publish complete pairs.

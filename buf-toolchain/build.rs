@@ -12,9 +12,8 @@ use semver::Version;
 use build_support::lock::SlotLockState;
 use build_support::targets::from_rust_triple;
 use build_support::{
-    BUF_MINISIGN_PUBLIC_KEY_B64, PREHASHED_MINISIGN_MIN_VERSION, cache_slot,
-    ensure_unix_executable, fetch, parse_sha256_list, sha256_hex, target_supported, triples,
-    verify_cached_file, verify_minisign_signature, write_executable,
+    PREHASHED_MINISIGN_MIN_VERSION, cache_slot, ensure_unix_executable, fetch, sha256_hex,
+    target_supported, triples, verify_cached_file, write_executable,
 };
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -86,18 +85,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let tag = format!("v{core}");
     let offline = env::var_os("CARGO_NET_OFFLINE").is_some();
 
-    let sha256_txt = fetch::download(&format!("{release_base}sha256.txt"))?;
-    let minisig = fetch::download(&format!("{release_base}sha256.txt.minisig"))?;
-    let minisig_text = std::str::from_utf8(&minisig)?;
     let prehashed_min = Version::parse(PREHASHED_MINISIGN_MIN_VERSION)?;
-    let allow_legacy = core_ver < prehashed_min;
-    verify_minisign_signature(
-        &sha256_txt,
-        minisig_text,
-        BUF_MINISIGN_PUBLIC_KEY_B64,
-        allow_legacy,
+    let checksums = build_support::metadata::checksums(
+        &cache_slot,
+        &release_base,
+        offline,
+        core_ver < prehashed_min,
+        &mut fetch::download,
     )?;
-    let checksums = parse_sha256_list(&sha256_txt)?;
 
     if !target_supported(&checksums, &rt) {
         return Err(format!(

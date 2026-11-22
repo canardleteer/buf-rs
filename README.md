@@ -396,3 +396,13 @@ official [Buf][buf-github] CLI and `protoc-gen-buf-*` plugins are downloaded at
 build time from upstream `bufbuild/buf` GitHub releases (Apache-2.0) on the
 consumer machine and verified via `sha256.txt` + minisign. See
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+## Authenticated metadata cache
+
+The release checksum list and Minisign signature share one atomic cache entry
+in the binary cache slot, keyed by the release base URL. Every build verifies
+the cached signature and each selected binary hash. A warm build performs no
+release downloads. `CARGO_NET_OFFLINE=true` rejects missing metadata or binaries
+before making a request. Invalid cached metadata fails with its path; remove
+that entry and rebuild online to repair it. Interrupted downloads publish no
+metadata entry. Concurrent writers publish complete pairs.

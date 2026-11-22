@@ -101,6 +101,7 @@ dependencies = [
  "clap",
  "flate2",
  "hex",
+ "libc",
  "minisign-verify",
  "noyalib",
  "regex",
@@ -120,6 +121,7 @@ version = "1.74.0"
 dependencies = [
  "flate2",
  "hex",
+ "libc",
  "minisign-verify",
  "rustls",
  "semver",
