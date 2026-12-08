@@ -98,6 +98,6 @@ and reports the selected Rust and Cargo versions when the smoke test starts.
 | `TEST_RUST_TOOLCHAIN` | Optional rustup toolchain for the image build and smoke test. Defaults to the channel in `rust-toolchain.toml`. |
 | `EXPECT_BUF_CORE` | Buf `X.Y.Z` when path-preinstall is used (`cargo xtask image`). |
 
-Path-preinstall sets `CARGO_INSTALL_ROOT=/usr/local` so `buf` lands next
-to `validate-cargo-buf-toolchain`. `cargo install --root` does not reach
-`build.rs`.
+Path-preinstall uses `/app/target` for build artifacts when the source tree
+is mounted read-only. It sets `CARGO_INSTALL_ROOT=/usr/local` so the
+installer and validation helper both use `/usr/local/bin`.

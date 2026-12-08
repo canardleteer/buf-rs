@@ -397,7 +397,7 @@ Cover at least:
   project `target/`). Repeat with `BUF_RS_LAYOUT_MODE` of `cache`,
   `cache-link`, `cache-verified-link`, and `target`; with
   `BUF_RS_BUILD_LOG=verbose`; and after a prewarm with
-  `CARGO_NET_OFFLINE=1`.
+  `CARGO_NET_OFFLINE=true`.
 - `buf-toolchain` install: default features (helper binary). A featureless
   `cargo install buf-toolchain` / `buf-toolchain@<semver>` must not print
   `warning: none of the package's binaries are available for install using
