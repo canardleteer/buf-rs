@@ -86,11 +86,16 @@ TEST_CRATE_VERSION="$(bash .github/ci-scripts/read-workspace-version.sh)" \
 # DISTRO=debian|alpine|all (default all)
 ```
 
+Set `TEST_RUST_TOOLCHAIN=1.89.0` on either local command to run the consumer
+with that Rust version. The image installs the toolchain before `cargo fetch`
+and reports the selected Rust and Cargo versions when the smoke test starts.
+
 ## Environment
 
 | Variable | Meaning |
 |----------|---------|
 | `TEST_CRATE_VERSION` | Full published semver for registry `cargo add` / `cargo install`. |
+| `TEST_RUST_TOOLCHAIN` | Optional rustup toolchain for the image build and smoke test. Defaults to the channel in `rust-toolchain.toml`. |
 | `EXPECT_BUF_CORE` | Buf `X.Y.Z` when path-preinstall is used (`cargo xtask image`). |
 
 Path-preinstall sets `CARGO_INSTALL_ROOT=/usr/local` so `buf` lands next

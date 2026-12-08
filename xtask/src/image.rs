@@ -114,10 +114,7 @@ fn engine_probe(root: &Path, engine: ImageEngine) -> Result<(), String> {
 fn docker(root: &Path, context: &Path, plan: &ImagePlan, expect_core: &str) -> Result<()> {
     let rust_tag = rust_docker_tag(root, plan.flavor)?;
     let mut build = CommandSpec::new("docker").arg("build");
-    append_build_args(
-        &mut build.args,
-        &[("RUST_DOCKER_TAG".to_string(), rust_tag)],
-    );
+    append_build_args(&mut build.args, &rust_tag);
     build.args.extend([
         "--tag".into(),
         plan.tag.clone().into(),
@@ -145,10 +142,7 @@ fn docker(root: &Path, context: &Path, plan: &ImagePlan, expect_core: &str) -> R
 fn buildah(root: &Path, context: &Path, plan: &ImagePlan, expect_core: &str) -> Result<()> {
     let rust_tag = rust_docker_tag(root, plan.flavor)?;
     let mut build = CommandSpec::new("buildah").arg("bud");
-    append_build_args(
-        &mut build.args,
-        &[("RUST_DOCKER_TAG".to_string(), rust_tag)],
-    );
+    append_build_args(&mut build.args, &rust_tag);
     build.args.extend([
         "--tag".into(),
         plan.tag.clone().into(),
@@ -185,10 +179,17 @@ fn buildah(root: &Path, context: &Path, plan: &ImagePlan, expect_core: &str) -> 
     result
 }
 
-fn append_build_args(args: &mut Vec<OsString>, build_args: &[(String, String)]) {
-    for (name, value) in build_args {
-        args.push("--build-arg".into());
-        args.push(format!("{name}={value}").into());
+fn append_build_args(args: &mut Vec<OsString>, rust_tag: &str) {
+    args.extend([
+        "--build-arg".into(),
+        format!("RUST_DOCKER_TAG={rust_tag}").into(),
+    ]);
+    if let Some(toolchain) =
+        std::env::var_os("TEST_RUST_TOOLCHAIN").filter(|value| !value.is_empty())
+    {
+        let mut build_arg = OsString::from("TEST_RUST_TOOLCHAIN=");
+        build_arg.push(toolchain);
+        args.extend(["--build-arg".into(), build_arg]);
     }
 }
 

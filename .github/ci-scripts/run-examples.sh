@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # -----------------------------------------------------------------------------
 # Run buf-tools examples (buf_lint + protoc_with_buf_plugins). Quality gates
-# live in `cargo xtask check`; this script does not re-run them. Requires
-# network for Buf downloads during build.rs unless cache is warm.
+# live in `cargo xtask check`. Requires jq and network for Buf downloads
+# during build.rs unless cache is warm.
 #
 # Environment:
-#   GITHUB_WORKSPACE — if set (Actions), cd there before running (default: cwd).
+#   GITHUB_WORKSPACE — if set (Actions), cd there (default: repository root).
 #   BUF_RS_CACHE_DIR   — optional; defaults to <repo>/target/buf-rs-cache
 #   BUF_EXPECT_VERSION — optional; set from `cargo xtask expected-buf-version`
 #                        when unset.
@@ -29,9 +29,7 @@ if [[ -z "${BUF_EXPECT_VERSION:-}" ]]; then
   echo "Expected Buf Version: ${BUF_EXPECT_VERSION}"
 fi
 
-echo "==> cargo build -p buf-tools --locked (ensure buf present for examples)"
-cargo build -p buf-tools --locked
-
+echo "==> Build buf-tools and locate buf"
 BUF="$(bash "${SCRIPT_DIR}/find-built-buf.sh")"
 echo "Using buf CLI at: ${BUF}"
 

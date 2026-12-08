@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Local smoke: same Docker context assembly as publish-crates post-publish-integration.
 # Usage:
-#   TEST_CRATE_VERSION=<semver> [DISTRO=debian|alpine|all] [DOCKER=docker|podman] \
+#   TEST_CRATE_VERSION=<semver> [TEST_RUST_TOOLCHAIN=<version>] \
+#     [DISTRO=debian|alpine|all] [DOCKER=docker|podman] \
 #     bash .github/ci-scripts/run-integration-docker.sh
 #   bash .github/ci-scripts/run-integration-docker.sh <semver> [debian|alpine|all]
 # Registry mode: TEST_CRATE_VERSION must exist on crates.io.
@@ -54,6 +55,7 @@ run_one() {
     echo "Building ${image_tag} (${DOCKER}), RUST_DOCKER_TAG=${rust_tag}, file=${dockerfile}…"
     "${DOCKER}" build \
         --build-arg "RUST_DOCKER_TAG=${rust_tag}" \
+        --build-arg "TEST_RUST_TOOLCHAIN=${TEST_RUST_TOOLCHAIN:-}" \
         -f "${CTX}/${dockerfile}" \
         -t "${image_tag}" \
         "${CTX}"

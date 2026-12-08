@@ -276,12 +276,12 @@ wires `protoc-gen-buf-lint` and `protoc-gen-buf-breaking` from `buf-tools`. It
 checks [`weather.proto`](examples/proto/acme/weather/v1/weather.proto) with lint
 and breaking detection against a Buf binary image baseline.
 
-Generate that baseline once under [`examples/proto/`](examples/proto/) (output
-is gitignored). Build `buf-tools` first so the `buf` CLI exists under `target/`:
+Generate that baseline once under [`examples/proto/`](examples/proto/). The
+locator builds `buf-tools` and uses `jq` to read the executable path reported by
+Cargo. This works with the build directory layouts before and since Cargo 1.100.
 
 ```bash
-cargo build -p buf-tools
-BUF=$(find target -type f -path '*/build/buf-tools-*/out/bin/buf' | head -n 1)
+BUF="$(bash .github/ci-scripts/find-built-buf.sh)"
 ( cd examples/proto && "$BUF" build -o breaking_against.binpb . )
 ```
 
@@ -310,10 +310,18 @@ workspace Buf core into the test step.
 `target/coverage/llvm-cov/html/index.html`. `coverage --open` and
 `coverage-open` generate a fresh report first.
 
-After the quality loop, run the examples the same way CI does:
+After the quality loop, run the examples the same way CI does. This command
+uses the same locator and requires `jq`.
 
 ```bash
 bash .github/ci-scripts/run-examples.sh
+```
+
+To choose where `buf-tools` exposes the binaries, set `BUF_RS_LAYOUT_MODE`
+when running the locator or the examples. [Buf artifact layouts](buf-tools/README.md#layout-mode-buf_rs_layout_mode)
+
+```bash
+BUF_RS_LAYOUT_MODE=cache-link bash .github/ci-scripts/run-examples.sh
 ```
 
 Integration images (Debian slim + Alpine) are not part of `check`. Build
@@ -371,6 +379,16 @@ TEST_CRATE_VERSION=1.41.0-hotfix.1 bash .github/ci-scripts/run-integration-docke
 
 Or pass the same string as the first argument. Requires Docker (default) or set
 `DOCKER=podman`. More detail: [`.github/ci/integration/README.md`](.github/ci/integration/README.md).
+
+Set `TEST_RUST_TOOLCHAIN` on either local integration command to test a
+specific Rust version. The container uses it for dependency resolution, installs,
+and example builds. The default comes from `rust-toolchain.toml`.
+
+```bash
+TEST_RUST_TOOLCHAIN=1.89.0 cargo xtask image all
+TEST_RUST_TOOLCHAIN=1.89.0 TEST_CRATE_VERSION=1.76.0-rc.1 \
+  bash .github/ci-scripts/run-integration-docker.sh
+```
 
 ## GitHub workflows
 

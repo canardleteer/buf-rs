@@ -64,7 +64,7 @@ jobs:
 
           # Apple Silicon macOS.
           - name: macos-arm64
-            runs_on: macos-14
+            runs_on: macos-15
             run_cargo_install_smoke: false
 
           # Windows x86_64 (Git Bash provides bash for our scripts).
