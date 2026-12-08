@@ -6,6 +6,9 @@ set -euo pipefail
 cd /app
 export PATH="/usr/local/bin:/usr/local/cargo/bin:${HOME}/.cargo/bin:${PATH}"
 
+rustc --version
+cargo --version
+
 if [[ -n "${TEST_CRATE_VERSION:-}" ]]; then
     echo "Integration test using TEST_CRATE_VERSION=${TEST_CRATE_VERSION}"
     cargo add "buf-tools@=${TEST_CRATE_VERSION}"

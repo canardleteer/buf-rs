@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # -----------------------------------------------------------------------------
-# Locate the buf (or buf.exe) binary emitted by buf-tools build.rs under
-# target/<profile>/build/buf-tools-*/out/bin/. Matches README manual workflow.
+# Build buf-tools and read the executable path from Cargo's build messages.
 # Prints one absolute path to stdout, or exits non-zero with a message on stderr.
 # -----------------------------------------------------------------------------
 set -euo pipefail
@@ -14,39 +13,41 @@ else
 fi
 cd "$ROOT"
 
-# Primary layout (Unix + Git Bash on Windows): .../out/bin/buf or buf.exe
-emit_abs() {
-  local line="$1"
-  if [[ -z "${line}" ]]; then
-    return 1
-  fi
-  if [[ "${line}" != /* ]]; then
-    line="${ROOT}/${line}"
-  fi
-  printf '%s\n' "${line}"
-}
+if ! command -v jq >/dev/null 2>&1; then
+  echo "find-built-buf: jq is required to read Cargo build messages." >&2
+  exit 1
+fi
 
-while IFS= read -r line; do
-  if [[ -n "${line}" ]]; then
-    emit_abs "${line}"
-    exit 0
-  fi
-done < <(
-  find target -type f \( \
-    -path '*/build/buf-tools-*/out/bin/buf' \
-    -o -path '*/build/buf-tools-*/out/bin/buf.exe' \
-  \) 2>/dev/null | head -n 1
-)
+PACKAGE_ID="$(cargo pkgid --locked -p buf-tools)"
+# Keep Cargo's package URI literal when invoking native jq under Git Bash.
+BUF="$(
+  cargo build -p buf-tools --locked --message-format=json-render-diagnostics |
+    MSYS2_ARG_CONV_EXCL='*' jq --exit-status --join-output --slurp \
+      --arg package_id "${PACKAGE_ID%$'\r'}" '
+        [
+          .[]
+          | select(.reason == "build-script-executed" and .package_id == $package_id)
+          | .env[]
+          | select(.[0] == "BUF_RS_BUF_BIN")
+          | .[1]
+        ] | unique
+        | if length == 1 and .[0] != "" then .[0]
+          else error("expected one BUF_RS_BUF_BIN executable path from buf-tools")
+          end
+      '
+)"
 
-# Fallback: any buf / buf.exe under buf-tools build out/ (layout drift)
-while IFS= read -r line; do
-  if [[ -n "${line}" ]]; then
-    emit_abs "${line}"
-    exit 0
-  fi
-done < <(
-  find target -type f \( -name 'buf' -o -name 'buf.exe' \) -path '*/build/buf-tools-*/out/*' 2>/dev/null | head -n 1
-)
+if [[ "$OSTYPE" == msys* || "$OSTYPE" == cygwin* ]]; then
+  BUF="$(cygpath -u "$BUF")"
+fi
 
-echo "find-built-buf: could not locate buf under ${ROOT}/target — build buf-tools first (e.g. cargo build -p buf-tools)." >&2
-exit 1
+# Cargo runs build.rs in the package directory.
+if [[ "$BUF" != /* ]]; then
+  BUF="${ROOT}/buf-tools/${BUF}"
+fi
+if [[ ! -f "$BUF" || ! -x "$BUF" ]]; then
+  printf 'find-built-buf: the path reported by buf-tools is not executable: %s\n' "$BUF" >&2
+  exit 1
+fi
+
+printf '%s\n' "$BUF"

@@ -23,8 +23,14 @@ COPY Cargo.toml ./
 COPY buf_lint.rs protoc_with_buf_plugins.rs ./
 COPY proto ./proto/
 
+ARG TEST_RUST_TOOLCHAIN
+ENV RUSTUP_TOOLCHAIN=${TEST_RUST_TOOLCHAIN}
+
 # Prefetch crates.io deps that do not depend on TEST_CRATE_VERSION (buf-tools is added at runtime).
-RUN cargo fetch
+RUN if [ -n "$RUSTUP_TOOLCHAIN" ]; then \
+        rustup toolchain install --profile minimal -- "$RUSTUP_TOOLCHAIN"; \
+    fi \
+    && cargo fetch
 
 COPY entrypoint.sh ./
 RUN chmod +x entrypoint.sh
