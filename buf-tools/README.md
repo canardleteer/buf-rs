@@ -99,7 +99,7 @@ Environment variables are read when `buf-tools` compiles and override
 | `could not locate Cargo target dir from OUT_DIR` on a `buf-tools` release from before the layout fix | Upgrade `buf-tools` to a release containing the fix. No env var bypasses the unconditional target walk in those versions. Alternatives: use [`buf-toolchain`](../buf-toolchain/README.md) as a build dependency instead, or `cargo install buf-toolchain` if you only need the CLI. |
 | `cargo install` fails with non-default `layout_mode` in workspace metadata | `BUF_RS_LAYOUT_MODE=cache cargo install …` |
 | Need a stable writable layout root for non-cache modes | `CARGO_TARGET_DIR=/path/to/writable/dir cargo install …` |
-| Network flake or air-gapped retry | Prewarm with `BUF_RS_CACHE_DIR=… cargo build` (any crate using `buf-tools`), then `BUF_RS_CACHE_DIR=… CARGO_NET_OFFLINE=1 cargo install …` |
+| Reuse cached Buf downloads | Prewarm with `BUF_RS_CACHE_DIR=… cargo build` (any crate using `buf-tools`), then `BUF_RS_CACHE_DIR=… CARGO_NET_OFFLINE=true cargo install …` |
 | `timed out waiting for cache slot lock` while another build downloads | Increase `BUF_RS_CACHE_LOCK_TIMEOUT_SECS`, for example `BUF_RS_CACHE_LOCK_TIMEOUT_SECS=300 cargo install …`. See [Concurrent writers](#concurrent-writers). |
 | Diagnose resolution or downloads | `BUF_RS_BUILD_LOG=verbose cargo install …` |
 | Override download mirrors | `BUF_RS_RELEASE_BASE_URL`, `BUF_RS_SOURCE_BASE_URL` (see below) |

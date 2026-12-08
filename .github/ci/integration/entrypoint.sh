@@ -21,9 +21,11 @@ if [[ -n "${TEST_CRATE_VERSION:-}" ]]; then
     fi
 elif [[ -n "${EXPECT_BUF_CORE:-}" && -d /opt/path-src/buf-tools ]]; then
     echo "Integration test using path-preinstalled buf-toolchain; EXPECT_BUF_CORE=${EXPECT_BUF_CORE}"
-    # cargo install --root is not visible to build.rs; CARGO_INSTALL_ROOT is.
-    CARGO_INSTALL_ROOT=/usr/local cargo install --locked --root /usr/local \
-        --path /opt/path-src/buf-toolchain
+    # Give both build.rs and the validator the same install root.
+    export CARGO_INSTALL_ROOT=/usr/local
+    # Build under /app because the workspace mount is read-only.
+    CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-/app/target}" \
+        cargo install --locked --path /opt/path-src/buf-toolchain
     cargo add --path /opt/path-src/buf-tools
     EXPECT_CORE="${EXPECT_BUF_CORE}"
 else
